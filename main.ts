@@ -18,11 +18,18 @@ if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
   process.exit(1);
 }
 
+const ids = new Set<string>();
 for (const post of posts) {
   if (typeof post !== 'string' || !/^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[^/]+\/status\/\d+/.test(post)) {
     console.error(`not a post address: ${String(post)}`);
     process.exit(1);
   }
+  const id = post.match(/\/status\/(\d+)/)?.[1] ?? post;
+  if (ids.has(id)) {
+    console.error(`the same post is named twice: ${id}`);
+    process.exit(1);
+  }
+  ids.add(id);
 }
 
 copyFileSync(join(botDir, 'POSTS.json'), join(outputDir, 'POSTS.json'));
